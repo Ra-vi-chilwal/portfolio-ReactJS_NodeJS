@@ -9,7 +9,10 @@
   --wrap: 1240px; --pad: clamp(20px, 4vw, 48px); --section: clamp(64px, 8vw, 112px);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: hidden; } /* stops phones zooming out while cards fly in */
+/* Keep jump targets clear of the sticky nav. */
+section[id] { scroll-margin-top: 72px; }
+@media (max-width: 860px) { section[id] { scroll-margin-top: 108px; } }
 body {
   margin: 0; overflow-x: clip; background: var(--paper); color: var(--ink);
   font: 17px/1.55 var(--body); -webkit-font-smoothing: antialiased;
@@ -211,7 +214,10 @@ html { scrollbar-color: #8c958f transparent; }
 @media (max-width: 860px) {
   .split, .feature, .contact-grid { flex-direction: column; }
   .split > *, .feature > *, .contact-grid > * { flex: none; width: 100%; }
-  .nav__links, .hide-sm { display: none !important; }
+  .hide-sm { display: none !important; }
+  /* Links drop to a second row so phones can still reach every page. */
+  .nav__in { flex-wrap: wrap; row-gap: 10px; padding-block: 12px 10px; }
+  .nav__links { order: 3; width: 100%; gap: 24px; font-size: 14px; padding-top: 10px; border-top: 1px solid #d6dad3; }
   .prow { grid-template-columns: minmax(0, 1fr) 32px; }
   .prow > .hide-sm { display: none; }
 }

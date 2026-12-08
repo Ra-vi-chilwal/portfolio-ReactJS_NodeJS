@@ -49,7 +49,9 @@ export default function ChatWidget() {
   }, [open]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: 'end' });
+    // Scroll only the chat body; scrollIntoView would also move the page.
+    const body = endRef.current?.parentElement;
+    if (open && body) body.scrollTop = body.scrollHeight;
   }, [messages, busy, open]);
 
   // Wake the Render-hosted assistant as soon as the visitor shows interest.

@@ -17,7 +17,10 @@ export default function ParticleWord({ text = "LET'S TALK", color = '#111613', a
     let W = 0, H = 0, dpr = 1, size = 2, pts = [], raf = 0, visible = false, gather = 0, gatherAt = 0;
     const mouse = { x: -1e4, y: -1e4, on: false };
 
+    let dead = false;
     const build = () => {
+      // Skip when unmounted or not laid out yet (e.g. mid route change).
+      if (dead || canvas.clientWidth < 2 || canvas.clientHeight < 2) return;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = canvas.clientWidth;
       H = canvas.clientHeight;
@@ -114,10 +117,11 @@ export default function ParticleWord({ text = "LET'S TALK", color = '#111613', a
 
     let ro;
     (document.fonts?.ready ?? Promise.resolve()).then(() => {
+      if (dead) return;
       build();
       io.observe(canvas);
       let lastW = W;
-      ro = new ResizeObserver(() => { if (Math.abs(canvas.clientWidth - lastW) > 4) { lastW = canvas.clientWidth; build(); kick(); } });
+      ro = new ResizeObserver(() => { if (canvas.clientWidth > 1 && Math.abs(canvas.clientWidth - lastW) > 4) { lastW = canvas.clientWidth; build(); kick(); } });
       ro.observe(canvas);
     });
     if (!calm) {
@@ -125,6 +129,7 @@ export default function ParticleWord({ text = "LET'S TALK", color = '#111613', a
       canvas.addEventListener('pointerleave', onLeave);
     }
     return () => {
+      dead = true;
       cancelAnimationFrame(raf);
       io.disconnect();
       ro?.disconnect();

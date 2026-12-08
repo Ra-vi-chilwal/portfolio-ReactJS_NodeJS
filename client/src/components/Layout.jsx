@@ -32,9 +32,14 @@ export default function Layout() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
     if (hash) {
-      // Wait a frame so the target section exists after a route change.
-      requestAnimationFrame(() => document.querySelector(hash)?.scrollIntoView());
-    } else window.scrollTo(0, 0);
+      // Coming from another page: jump (a long smooth scroll gets cut short
+      // while sections settle), then correct once the layout has settled.
+      const go = () => document.querySelector(hash)?.scrollIntoView({ behavior: 'instant' });
+      const raf = requestAnimationFrame(go);
+      const t = setTimeout(go, 600);
+      return () => { cancelAnimationFrame(raf); clearTimeout(t); };
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname, hash]);
 
   return (
